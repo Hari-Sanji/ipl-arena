@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-night font-body text-chalk antialiased;
+  background-image:
+    radial-gradient(1200px 500px at 50% -10%, rgba(123, 47, 247, 0.28), transparent 60%),
+    radial-gradient(900px 400px at 100% 110%, rgba(245, 184, 46, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid #f5b82e;
+  outline-offset: 2px;
+}
+
+/* Broadcast-graphics slants: the angled panel edges used across the app. */
+.slant {
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.slant-r {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+.slant-l {
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.panel {
+  @apply rounded-md border border-line/80 bg-navy/80 backdrop-blur;
+}
+.neon-edge {
+  box-shadow:
+    inset 0 0 0 1px rgba(180, 140, 255, 0.35),
+    0 0 30px -12px rgba(123, 47, 247, 0.9);
+}
+
+.num {
+  font-family: Teko, Impact, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Floodlights sweeping over the auction stage */
+.floodlights {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 140%;
+  pointer-events: none;
+  background:
+    conic-gradient(from 200deg at 12% -8%, transparent 0deg, rgba(255, 244, 214, 0.16) 12deg, transparent 26deg),
+    conic-gradient(from 135deg at 88% -8%, transparent 0deg, rgba(198, 176, 255, 0.18) 12deg, transparent 26deg);
+  filter: blur(6px);
+  animation: sweep 9s ease-in-out infinite alternate;
+  transform-origin: top center;
+}
+@keyframes sweep {
+  from {
+    transform: rotate(-3deg);
+    opacity: 0.75;
+  }
+  to {
+    transform: rotate(3deg);
+    opacity: 1;
+  }
+}
+
+.ticker-track {
+  animation: ticker 40s linear infinite;
+}
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #28336e transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floodlights,
+  .ticker-track {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

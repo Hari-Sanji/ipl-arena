@@ -1,0 +1,23 @@
+{
+  "name": "ipl-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IPL ARENA - online multiplayer IPL auction. Bid. Build. Dominate.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c magenta,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "npm test -w server",
+    "build:players": "node scripts/build-players.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

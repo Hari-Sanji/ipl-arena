@@ -1,0 +1,248 @@
+# Player bio sheet used by build-players.mjs
+# Format: cricsheet name | full name | country | role | batting hand | bowling style | date of birth | capped (Y/N)
+# role: BAT, BOWL, AR (all-rounder), WK (wicketkeeper)
+# bowling: RF right-arm fast, RFM right-arm fast-medium, RM right-arm medium, LF/LFM/LM left-arm equivalents,
+#          OB off-break, LB leg-break, SLA slow left-arm orthodox, SLW left-arm wrist spin, - does not bowl
+# Blank fields are shown as "Not available" in the app. All statistics are computed from Cricsheet match data.
+B Sai Sudharsan|Sai Sudharsan|India|BAT|L|-|2001-10-15|Y
+Rashid Khan|Rashid Khan|Afghanistan|BOWL|R|LB|1998-09-20|Y
+Mohammed Siraj|Mohammed Siraj|India|BOWL|R|RF|1994-03-13|Y
+P Simran Singh|Prabhsimran Singh|India|WK|R|-|2000-08-10|N
+SS Iyer|Shreyas Iyer|India|BAT|R|LB|1994-12-06|Y
+Arshdeep Singh|Arshdeep Singh|India|BOWL|L|LFM|1999-02-05|Y
+Shubman Gill|Shubman Gill|India|BAT|R|-|1999-09-08|Y
+JC Buttler|Jos Buttler|England|WK|R|-|1990-09-08|Y
+R Tewatia|Rahul Tewatia|India|AR|L|LB|1993-05-20|N
+V Kohli|Virat Kohli|India|BAT|R|RM|1988-11-05|Y
+KH Pandya|Krunal Pandya|India|AR|L|SLA|1991-03-24|Y
+JM Sharma|Jitesh Sharma|India|WK|R|-|1993-10-22|Y
+Priyansh Arya|Priyansh Arya|India|BAT|L|-||N
+RM Patidar|Rajat Patidar|India|BAT|R|OB|1993-06-01|Y
+B Kumar|Bhuvneshwar Kumar|India|BOWL|R|RM|1990-02-05|Y
+Tilak Varma|Tilak Varma|India|BAT|L|OB|2002-11-08|Y
+Naman Dhir|Naman Dhir|India|AR|R|OB||N
+YBK Jaiswal|Yashasvi Jaiswal|India|BAT|L|LB|2001-12-28|Y
+Dhruv Jurel|Dhruv Jurel|India|WK|R|-|2001-01-21|Y
+Shashank Singh|Shashank Singh|India|BAT|R|OB|1991-11-21|N
+SA Yadav|Suryakumar Yadav|India|BAT|R|OB|1990-09-14|Y
+T Stubbs|Tristan Stubbs|South Africa|WK|R|OB|2000-08-14|Y
+YS Chahal|Yuzvendra Chahal|India|BOWL|R|LB|1990-07-23|Y
+Abhishek Sharma|Abhishek Sharma|India|AR|L|SLA|2000-09-04|Y
+H Klaasen|Heinrich Klaasen|South Africa|WK|R|-|1991-07-30|Y
+Ishan Kishan|Ishan Kishan|India|WK|L|-|1998-07-18|Y
+TH David|Tim David|Australia|BAT|R|OB|1996-03-16|Y
+N Pooran|Nicholas Pooran|West Indies|WK|L|-|1995-10-02|Y
+RR Pant|Rishabh Pant|India|WK|L|-|1997-10-04|Y
+Noor Ahmad|Noor Ahmad|Afghanistan|BOWL|R|SLW|2005-01-03|Y
+KL Rahul|KL Rahul|India|WK|R|-|1992-04-18|Y
+R Parag|Riyan Parag|India|AR|R|OB|2001-11-10|Y
+JC Archer|Jofra Archer|England|BOWL|R|RF|1995-04-01|Y
+M Jansen|Marco Jansen|South Africa|AR|R|LF|2000-05-01|Y
+RA Jadeja|Ravindra Jadeja|India|AR|L|SLA|1988-12-06|Y
+TM Head|Travis Head|Australia|BAT|L|OB|1993-12-29|Y
+M Prasidh Krishna|Prasidh Krishna|India|BOWL|R|RF|1996-02-19|Y
+S Dube|Shivam Dube|India|AR|L|RM|1993-06-26|Y
+AR Patel|Axar Patel|India|AR|L|SLA|1994-01-20|Y
+Kuldeep Yadav|Kuldeep Yadav|India|BOWL|L|SLW|1994-12-14|Y
+MP Stoinis|Marcus Stoinis|Australia|AR|R|RM|1989-08-16|Y
+AM Rahane|Ajinkya Rahane|India|BAT|R|-|1988-06-06|Y
+RK Singh|Rinku Singh|India|BAT|L|OB|1997-10-12|Y
+Nithish Kumar Reddy|Nitish Kumar Reddy|India|AR|R|RM|2003-05-26|Y
+D Padikkal|Devdutt Padikkal|India|BAT|L|-|2000-07-07|Y
+MR Marsh|Mitchell Marsh|Australia|AR|R|RM|1991-10-20|Y
+RD Rickelton|Ryan Rickelton|South Africa|WK|L|-|1996-07-11|Y
+Suyash Sharma|Suyash Sharma|India|BOWL|R|LB||N
+JR Hazlewood|Josh Hazlewood|Australia|BOWL|L|RFM|1991-01-08|Y
+AK Markram|Aiden Markram|South Africa|BAT|R|OB|1994-10-04|Y
+JJ Bumrah|Jasprit Bumrah|India|BOWL|R|RF|1993-12-06|Y
+HH Pandya|Hardik Pandya|India|AR|R|RFM|1993-10-11|Y
+N Wadhera|Nehal Wadhera|India|BAT|L|LB||N
+SP Narine|Sunil Narine|West Indies|AR|L|OB|1988-05-26|Y
+A Raghuvanshi|Angkrish Raghuvanshi|India|BAT|R|-|2005-06-05|N
+RG Sharma|Rohit Sharma|India|BAT|R|OB|1987-04-30|Y
+M Shahrukh Khan|Shahrukh Khan|India|BAT|R|OB|1995-05-27|N
+CV Varun|Varun Chakaravarthy|India|BOWL|R|LB|1991-08-29|Y
+Aniket Verma|Aniket Verma|India|BAT|R|-||N
+A Badoni|Ayush Badoni|India|BAT|R|OB|1999-12-03|N
+Washington Sundar|Washington Sundar|India|AR|L|OB|1999-10-05|Y
+R Shepherd|Romario Shepherd|West Indies|AR|R|RFM|1994-11-26|Y
+SV Samson|Sanju Samson|India|WK|R|-|1994-11-11|Y
+V Suryavanshi|Vaibhav Suryavanshi|India|BAT|L|SLA|2011-03-27|N
+VG Arora|Vaibhav Arora|India|BOWL|R|RFM|1997-12-14|N
+DS Rathi|Digvesh Rathi|India|BOWL|R|LB||N
+Mohammed Shami|Mohammed Shami|India|BOWL|R|RF|1990-09-03|Y
+DL Chahar|Deepak Chahar|India|BOWL|R|RM|1992-08-07|Y
+A Kamboj|Anshul Kamboj|India|BOWL|R|RFM|2000-12-06|Y
+Mukesh Kumar|Mukesh Kumar|India|BOWL|R|RFM|1993-10-12|Y
+DA Miller|David Miller|South Africa|BAT|L|-|1989-06-10|Y
+SO Hetmyer|Shimron Hetmyer|West Indies|BAT|L|-|1996-12-26|Y
+PJ Cummins|Pat Cummins|Australia|BOWL|R|RF|1993-05-08|Y
+E Malinga|Eshan Malinga|Sri Lanka|BOWL|R|RFM||Y
+K Rabada|Kagiso Rabada|South Africa|BOWL|L|RF|1995-05-25|Y
+Ashutosh Sharma|Ashutosh Sharma|India|BAT|R|-|1998-09-15|N
+TA Boult|Trent Boult|New Zealand|BOWL|R|LFM|1989-07-22|Y
+SE Rutherford|Sherfane Rutherford|West Indies|BAT|L|RM|1998-08-15|Y
+Abdul Samad|Abdul Samad|India|BAT|R|LB|2001-10-28|N
+Avesh Khan|Avesh Khan|India|BOWL|R|RFM|1996-12-13|Y
+Prince Yadav|Prince Yadav|India|BOWL|R|RM||N
+WG Jacks|Will Jacks|England|AR|R|OB|1998-11-21|Y
+N Rana|Nitish Rana|India|BAT|L|OB|1993-12-27|Y
+Ravi Bishnoi|Ravi Bishnoi|India|BOWL|R|LB|2000-09-05|Y
+RD Gaikwad|Ruturaj Gaikwad|India|BAT|R|-|1997-01-31|Y
+KK Ahmed|Khaleel Ahmed|India|BOWL|R|LFM|1997-12-05|Y
+SN Thakur|Shardul Thakur|India|AR|R|RM|1991-10-16|Y
+Ramandeep Singh|Ramandeep Singh|India|AR|R|RM|1997-04-13|Y
+PD Salt|Phil Salt|England|WK|R|-|1996-08-28|Y
+V Nigam|Vipraj Nigam|India|AR|R|LB||N
+VR Iyer|Venkatesh Iyer|India|AR|L|RM|1994-12-25|Y
+R Sai Kishore|Sai Kishore|India|BOWL|L|SLA|1996-11-06|Y
+MA Starc|Mitchell Starc|Australia|BOWL|L|LF|1990-01-30|Y
+HV Patel|Harshal Patel|India|BOWL|R|RM|1990-11-23|Y
+Abishek Porel|Abishek Porel|India|WK|L|-|2002-10-17|N
+Arshad Khan|Arshad Khan|India|AR|L|LM||N
+JP Inglis|Josh Inglis|Australia|WK|R|-|1995-03-04|Y
+D Brevis|Dewald Brevis|South Africa|BAT|R|LB|2003-04-29|Y
+Sameer Rizvi|Sameer Rizvi|India|BAT|R|OB|2003-12-06|N
+MJ Santner|Mitchell Santner|New Zealand|AR|L|SLA|1992-02-05|Y
+TU Deshpande|Tushar Deshpande|India|BOWL|R|RM|1995-05-15|Y
+SB Dubey|Shubham Dubey|India|BAT|L|-||N
+D Ferreira|Donovan Ferreira|South Africa|WK|R|OB|1998-07-21|Y
+Sandeep Sharma|Sandeep Sharma|India|BOWL|R|RM|1993-05-18|Y
+Vijaykumar Vyshak|Vijaykumar Vyshak|India|BOWL|R|RFM|1997-01-31|N
+Yash Dayal|Yash Dayal|India|BOWL|L|LFM|1997-12-13|N
+AS Roy|Anukul Roy|India|AR|L|SLA|1998-11-30|N
+Rasikh Salam|Rasikh Salam|India|BOWL|R|RFM|2000-04-05|N
+L Ngidi|Lungi Ngidi|South Africa|BOWL|R|RF|1996-03-29|Y
+C Connolly|Cooper Connolly|Australia|AR|L|SLA|2003-08-22|Y
+MS Dhoni|MS Dhoni|India|WK|R|RM|1981-07-07|Y
+C Green|Cameron Green|Australia|AR|R|RFM|1999-06-03|Y
+Kartik Tyagi|Kartik Tyagi|India|BOWL|R|RF|2000-11-08|Y
+A Mhatre|Ayush Mhatre|India|BAT|R|OB|2007-07-16|N
+J Overton|Jamie Overton|England|AR|R|RF|1994-04-10|Y
+T Natarajan|T Natarajan|India|BOWL|L|LFM|1991-04-04|Y
+XC Bartlett|Xavier Bartlett|Australia|BOWL|R|RFM|1998-12-17|Y
+M Pathirana|Matheesha Pathirana|Sri Lanka|BOWL|R|RF|2002-12-18|Y
+Azmatullah Omarzai|Azmatullah Omarzai|Afghanistan|AR|R|RFM|2000-03-24|Y
+AD Russell|Andre Russell|West Indies|AR|R|RF|1988-04-29|Y
+Harshit Rana|Harshit Rana|India|BOWL|R|RF|2001-12-22|Y
+N Burger|Nandre Burger|South Africa|BOWL|L|LFM|1995-08-11|Y
+Brijesh Sharma|Brijesh Sharma|India|BOWL|R|RM||N
+R Powell|Rovman Powell|West Indies|BAT|R|RM|1993-07-23|Y
+Suryansh Shedge|Suryansh Shedge|India|AR|R|RM||N
+LS Livingstone|Liam Livingstone|England|AR|R|LB|1993-08-04|Y
+JO Holder|Jason Holder|West Indies|AR|R|RFM|1991-11-05|Y
+AM Ghazanfar|Allah Mohammad Ghazanfar|Afghanistan|BOWL|R|OB|2006-07-20|Y
+M Theekshana|Maheesh Theekshana|Sri Lanka|BOWL|R|OB|2000-08-01|Y
+Q de Kock|Quinton de Kock|South Africa|WK|L|-|1992-12-17|Y
+Kartik Sharma|Kartik Sharma|India|WK|R|-||N
+Harsh Dubey|Harsh Dubey|India|AR|L|SLA||N
+JD Unadkat|Jaydev Unadkat|India|BOWL|R|LM|1991-10-18|Y
+Sakib Hussain|Sakib Hussain|India|BOWL|R|RM||N
+PWH de Silva|Wanindu Hasaranga|Sri Lanka|AR|R|LB|1997-07-29|Y
+FH Allen|Finn Allen|New Zealand|BAT|R|-|1999-04-22|Y
+P Nissanka|Pathum Nissanka|Sri Lanka|BAT|R|-|1998-05-18|Y
+Harpreet Brar|Harpreet Brar|India|AR|L|SLA|1995-09-16|N
+Ashwani Kumar|Ashwani Kumar|India|BOWL|L|LM||N
+Urvil Patel|Urvil Patel|India|WK|R|-||N
+Mukesh Choudhary|Mukesh Choudhary|India|BOWL|L|LM|1996-07-06|N
+KK Nair|Karun Nair|India|BAT|R|OB|1991-12-06|Y
+F du Plessis|Faf du Plessis|South Africa|BAT|R|LB|1984-07-13|Y
+Zeeshan Ansari|Zeeshan Ansari|India|BOWL|R|LB||N
+Himmat Singh|Himmat Singh|India|BAT|R|OB||N
+C Bosch|Corbin Bosch|South Africa|AR|R|RFM|1994-09-10|Y
+MK Pandey|Manish Pandey|India|BAT|R|-|1989-09-10|Y
+JG Bethell|Jacob Bethell|England|AR|L|SLA|2003-10-23|Y
+R Ashwin|Ravichandran Ashwin|India|BOWL|R|OB|1986-09-17|Y
+N Sindhu|Nishant Sindhu|India|AR|L|SLA|2004-04-09|N
+SN Khan|Sarfaraz Khan|India|BAT|R|LB|1997-10-22|Y
+Gurjapneet Singh|Gurjapneet Singh|India|BOWL|L|LFM||N
+Shahbaz Ahmed|Shahbaz Ahmed|India|AR|L|SLA|1994-12-11|Y
+A Manohar|Abhinav Manohar|India|BAT|R|LB|1994-09-16|N
+PVD Chameera|Dushmantha Chameera|Sri Lanka|BOWL|R|RF|1992-01-11|Y
+MM Sharma|Mohit Sharma|India|BOWL|R|RM|1988-09-18|Y
+R Ravindra|Rachin Ravindra|New Zealand|AR|L|SLA|1999-11-18|Y
+Mohsin Khan|Mohsin Khan|India|BOWL|L|LFM|1998-07-15|N
+AJ Hosein|Akeal Hosein|West Indies|BOWL|L|SLA|1993-04-25|Y
+DJ Hooda|Deepak Hooda|India|AR|R|OB|1995-04-19|Y
+SH Johnson|Spencer Johnson|Australia|BOWL|L|LF|1995-12-16|Y
+I Sharma|Ishant Sharma|India|BOWL|R|RF|1988-09-02|Y
+MD Shanaka|Dasun Shanaka|Sri Lanka|AR|R|RM|1991-09-09|Y
+GJ Maxwell|Glenn Maxwell|Australia|AR|R|OB|1988-10-14|Y
+LH Ferguson|Lockie Ferguson|New Zealand|BOWL|R|RF|1991-06-13|Y
+JA Duffy|Jacob Duffy|New Zealand|BOWL|R|RFM|1994-08-02|Y
+M Siddharth|Manimaran Siddharth|India|BOWL|L|SLA|1998-07-03|N
+Raghu Sharma|Raghu Sharma|India|BOWL|R|LB||N
+RA Bawa|Raj Angad Bawa|India|AR|L|RM|2002-11-12|N
+KV Sharma|Karn Sharma|India|BOWL|L|LB|1987-10-23|Y
+PR Veer|Prashant Veer|India|AR|L|SLA||N
+MP Yadav|Mayank Yadav|India|BOWL|R|RF|2002-06-17|Y
+GD Phillips|Glenn Phillips|New Zealand|AR|R|OB|1996-12-06|Y
+KA Jamieson|Kyle Jamieson|New Zealand|BOWL|R|RF|1994-12-30|Y
+J Fraser-McGurk|Jake Fraser-McGurk|Australia|BAT|R|LB|2002-04-11|Y
+R Smaran|Ravichandran Smaran|India|BAT|L|-||N
+MM Ali|Moeen Ali|England|AR|L|OB|1987-06-18|Y
+Akash Deep|Akash Deep|India|BOWL|R|RFM|1996-12-15|Y
+DP Conway|Devon Conway|New Zealand|WK|L|-|1991-07-08|Y
+V Shankar|Vijay Shankar|India|AR|R|RM|1991-01-26|Y
+Auqib Nabi|Auqib Nabi|India|BOWL|R|RM||N
+Fazalhaq Farooqi|Fazalhaq Farooqi|Afghanistan|BOWL|L|LFM|2000-09-22|Y
+SK Rasheed|Shaik Rasheed|India|BAT|R|-|2004-09-24|N
+SM Curran|Sam Curran|England|AR|L|LM|1998-06-03|Y
+Akash Singh|Akash Singh|India|BOWL|L|LM|2002-04-26|N
+Rahmanullah Gurbaz|Rahmanullah Gurbaz|Afghanistan|WK|R|-|2001-11-28|Y
+PHKD Mendis|Kamindu Mendis|Sri Lanka|AR|L|OB|1998-09-30|Y
+RA Tripathi|Rahul Tripathi|India|BAT|R|RM|1991-03-02|Y
+V Puthur|Vignesh Puthur|India|BOWL||SLW||N
+K Kartikeya|Kumar Kartikeya|India|BOWL|R|SLA|1997-12-26|N
+Akash Madhwal|Akash Madhwal|India|BOWL|R|RFM|1993-11-25|N
+G Coetzee|Gerald Coetzee|South Africa|BOWL|R|RF|2000-10-02|Y
+R Minz|Robin Minz|India|WK|L|-||N
+MA Agarwal|Mayank Agarwal|India|BAT|R|OB|1991-02-16|Y
+MJ Suthar|Manav Suthar|India|BOWL|L|SLA|2002-08-19|N
+Simarjeet Singh|Simarjeet Singh|India|BOWL|R|RM|1998-01-17|N
+Yudhvir Singh|Yudhvir Singh Charak|India|BOWL|R|RM||N
+TL Seifert|Tim Seifert|New Zealand|WK|R|-|1994-12-14|Y
+A Nortje|Anrich Nortje|South Africa|BOWL|R|RF|1993-11-16|Y
+MJ Henry|Matt Henry|New Zealand|BOWL|R|RFM|1991-12-14|Y
+Mustafizur Rahman|Mustafizur Rahman|Bangladesh|BOWL|L|LFM|1995-09-06|Y
+Yash Thakur|Yash Thakur|India|BOWL|R|RFM|1998-12-28|N
+M Markande|Mayank Markande|India|BOWL|R|LB|1997-11-11|Y
+MW Short|Matthew Short|Australia|AR|R|OB|1995-11-08|Y
+W O'Rourke|Will O'Rourke|New Zealand|BOWL|R|RF|2001-08-06|Y
+GF Linde|George Linde|South Africa|AR|L|SLA|1991-12-04|Y
+JM Bairstow|Jonny Bairstow|England|WK|R|-|1989-09-26|Y
+KT Maphaka|Kwena Maphaka|South Africa|BOWL||LF|2006-04-08|Y
+AA Kulkarni|Arshin Kulkarni|India|AR|R|RM||N
+RD Chahar|Rahul Chahar|India|BOWL|R|LB|1999-08-04|Y
+LG Pretorius|Lhuan-dre Pretorius|South Africa|WK|L|-||Y
+Navdeep Saini|Navdeep Saini|India|BOWL|R|RF|1992-11-23|Y
+B Muzarabani|Blessing Muzarabani|Zimbabwe|BOWL|R|RF|1996-10-02|Y
+A Zampa|Adam Zampa|Australia|BOWL|R|LB|1992-03-31|Y
+RJ Gleeson|Richard Gleeson|England|BOWL|R|RF|1987-12-02|Y
+BKG Mendis|Kusal Mendis|Sri Lanka|WK|R|-|1995-02-02|Y
+D Madushanka|Dilshan Madushanka|Sri Lanka|BOWL|R|LFM|2000-09-18|Y
+MJ Owen|Mitchell Owen|Australia|AR|R|RM|2001-09-16|Y
+PWA Mulder|Wiaan Mulder|South Africa|AR|R|RFM|1998-02-19|Y
+Sediqullah Atal|Sediqullah Atal|Afghanistan|BAT|L|-||Y
+Kumar Kushagra|Kumar Kushagra|India|WK|R|-|2004-10-23|N
+Vishnu Vinod|Vishnu Vinod|India|WK|R|-|1993-12-02|N
+Arjun Tendulkar|Arjun Tendulkar|India|AR|L|LFM|1999-09-24|N
+BJ Dwarshuis|Ben Dwarshuis|Australia|BOWL|L|LFM|1994-06-23|Y
+C Sakariya|Chetan Sakariya|India|BOWL|L|LFM|1998-02-28|Y
+Mujeeb Ur Rahman|Mujeeb Ur Rahman|Afghanistan|BOWL|R|OB|2001-03-28|Y
+AF Milne|Adam Milne|New Zealand|BOWL|R|RF|1992-04-13|Y
+RJW Topley|Reece Topley|England|BOWL|R|LFM|1994-02-21|Y
+MP Breetzke|Matthew Breetzke|South Africa|WK|R|-|1998-11-03|Y
+N Thushara|Nuwan Thushara|Sri Lanka|BOWL|R|RFM|1994-08-06|Y
+Atharva Taide|Atharva Taide|India|BAT|L|SLA|2000-04-26|N
+Musheer Khan|Musheer Khan|India|AR|R|SLA|2005-02-27|N
+Sachin Baby|Sachin Baby|India|BAT|L|OB|1988-12-18|N
+Karim Janat|Karim Janat|Afghanistan|AR|R|RM||Y
+NT Ellis|Nathan Ellis|Australia|BOWL|R|RF|1994-09-22|Y
+DV Malewar|Danish Malewar|India|BAT|R|-||N
+Salil Arora|Salil Arora|India|WK|R|-||N
+P Dubey|Pravin Dubey|India|BOWL|R|LB|1993-07-01|N
+KS Rathore|Kunal Singh Rathore|India|WK|L|-||N
+MS Bhandage|Manoj Bhandage|India|AR|L|RM||N
+K Khejroliya|Kulwant Khejroliya|India|BOWL|L|LFM||N
+PVSN Raju|Satyanarayana Raju|India|BOWL|R|RM||N
