@@ -140,7 +140,7 @@ export default function AuctionSettings({ state, act }) {
             const n = preview?.counts?.[id];
             return (
               <li key={id} className={`flex items-center gap-2 rounded px-2 py-1.5 ${on ? 'bg-panel' : 'bg-transparent opacity-60'}`}>
-                <input type="checkbox" checked={on} onChange={() => toggle(id)} className="h-4 w-4 accent-[#F5B82E]" aria-label={`Include ${sets[id]?.name}`} />
+                <input type="checkbox" checked={on} onChange={() => toggle(id)} className="h-4 w-4 accent-[#FFB21A]" aria-label={`Include ${sets[id]?.name}`} />
                 <span className="flex-1 text-sm">
                   <span className="text-haze">Set {sets[id]?.number}:</span> {sets[id]?.name}
                 </span>

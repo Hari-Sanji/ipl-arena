@@ -8,13 +8,15 @@ export function Wordmark({ size = 'md' }) {
   const big = size === 'lg';
   return (
     <span className="inline-flex items-center gap-2 select-none">
-      <svg viewBox="0 0 40 32" className={big ? 'h-10 w-12' : 'h-6 w-8'} aria-hidden>
-        <path d="M4 30 L16 2 L21 2 L9 30 Z" fill="#7B2FF7" />
-        <path d="M15 30 L27 2 L32 2 L20 30 Z" fill="#F5B82E" />
-        <circle cx="33" cy="26" r="4" fill="#EEF0FF" />
+      <svg viewBox="0 0 32 32" className={big ? 'h-10 w-10' : 'h-7 w-7'} aria-hidden>
+        <rect x="5" y="9" width="4" height="21" rx="1" fill="#F1EEE2" />
+        <rect x="14" y="9" width="4" height="21" rx="1" fill="#F1EEE2" />
+        <rect x="23" y="9" width="4" height="21" rx="1" fill="#F1EEE2" />
+        <rect x="4" y="4" width="11" height="3" rx="1.5" fill="#FFB21A" />
+        <rect x="17" y="4" width="11" height="3" rx="1.5" fill="#FFB21A" />
       </svg>
-      <span className={`font-display font-semibold leading-none tracking-wide ${big ? 'text-6xl' : 'text-3xl'}`}>
-        IPL <span className="text-gold">ARENA</span>
+      <span className={`font-display font-black uppercase leading-none tracking-wide ${big ? 'text-6xl' : 'text-[1.7rem]'}`}>
+        IPL Arena
       </span>
     </span>
   );
@@ -22,7 +24,7 @@ export function Wordmark({ size = 'md' }) {
 
 const VARIANTS = {
   gold: 'bg-gold text-night hover:bg-amber shadow-gold',
-  volt: 'bg-volt text-white hover:bg-[#8d4bff] shadow-neon',
+  volt: 'bg-volt text-chalk hover:bg-[#27804f] shadow-gold',
   ghost: 'border border-line text-chalk hover:border-lilac hover:bg-panel',
   danger: 'border border-alarm/60 text-alarm hover:bg-alarm/10',
   plain: 'text-haze hover:text-chalk',
@@ -75,7 +77,7 @@ export function TeamBadge({ code, size = 40, ring = false, className = '' }) {
         width: size,
         height: size,
         fontSize: size * (code.length > 3 ? 0.3 : 0.38),
-        background: `radial-gradient(circle at 30% 25%, ${t.primary}, ${t.primary} 55%, ${t.secondary})`,
+        background: t.primary,
         color: t.text,
         boxShadow: ring ? `0 0 0 2px ${t.secondary}, 0 0 18px ${t.primary}` : `inset 0 0 0 2px ${t.secondary}`,
       }}
@@ -87,23 +89,17 @@ export function TeamBadge({ code, size = 40, ring = false, className = '' }) {
 
 // Player photos are not bundled (licensing), so each player gets a monogram
 // portrait in their role colour.
-const ROLE_HUE = { BAT: '#F5B82E', BOWL: '#22D39A', AR: '#B48CFF', WK: '#5CC8FF' };
+const ROLE_HUE = { BAT: '#F4C96B', BOWL: '#5CCB8A', AR: '#7CC4E8', WK: '#E88A6A' };
 export function PlayerAvatar({ player, size = 56 }) {
-  const hue = ROLE_HUE[player?.roleCode] || '#9AA2D6';
+  const hue = ROLE_HUE[player?.roleCode] || '#9AB2A4';
   return (
     <span
-      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-semibold"
-      style={{
-        width: size,
-        height: size,
-        fontSize: size * 0.42,
-        background: `radial-gradient(circle at 50% 0%, ${hue}55, #131C4A 70%)`,
-        boxShadow: `inset 0 0 0 2px ${hue}aa`,
-        color: hue,
-      }}
+      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded font-display font-black text-chalk"
+      style={{ width: size, height: size, fontSize: size * 0.44, background: '#0A1711', boxShadow: 'inset 0 0 0 1px #2A4A3B' }}
       aria-hidden
     >
-      <span style={{ marginTop: size * 0.1 }}>{initials(player?.name)}</span>
+      <span style={{ marginBottom: size * 0.08 }}>{initials(player?.name)}</span>
+      <span className="absolute inset-x-0 bottom-0" style={{ height: Math.max(3, size * 0.09), background: hue }} />
     </span>
   );
 }
@@ -120,7 +116,7 @@ export function RolePill({ roleCode, children }) {
 }
 
 export function Dot({ on }) {
-  return <span className={`inline-block h-2 w-2 rounded-full ${on ? 'bg-pitch shadow-[0_0_8px_#22D39A]' : 'bg-haze/40'}`} />;
+  return <span className={`inline-block h-2 w-2 rounded-full ${on ? 'bg-pitch ' : 'bg-haze/40'}`} />;
 }
 
 export function Modal({ open, onClose, title, children, wide }) {
@@ -133,7 +129,7 @@ export function Modal({ open, onClose, title, children, wide }) {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-night/80 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-night/85 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
             role="dialog"
             aria-label={title}
@@ -170,7 +166,7 @@ export function Toast({ message, onDone, tone = 'alarm' }) {
         <motion.div
           role="status"
           className={`fixed bottom-6 left-1/2 z-50 max-w-md -translate-x-1/2 rounded border px-4 py-3 text-sm shadow-lg ${
-            tone === 'alarm' ? 'border-alarm/60 bg-[#2a0c18] text-chalk' : 'border-pitch/60 bg-[#0b2a22] text-chalk'
+            tone === 'alarm' ? 'border-alarm/60 bg-[#2a1110] text-chalk' : 'border-pitch/60 bg-[#0f2a1c] text-chalk'
           }`}
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

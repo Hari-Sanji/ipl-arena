@@ -15,7 +15,7 @@ function Slider({ label, value, onChange }) {
         {label}
         <span className="num text-lg text-chalk">{Math.round(value * 100)}</span>
       </span>
-      <input type="range" min="0" max="1" step="0.05" value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#F5B82E]" />
+      <input type="range" min="0" max="1" step="0.05" value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#FFB21A]" />
     </label>
   );
 }
@@ -46,7 +46,7 @@ export function SoundButton({ ambience = false }) {
       <Modal open={open} onClose={() => setOpen(false)} title="Sound settings">
         <div className="space-y-4">
           <label className="flex items-center gap-3">
-            <input type="checkbox" checked={prefs.enabled} onChange={(e) => sound.set({ enabled: e.target.checked })} className="h-5 w-5 accent-[#F5B82E]" />
+            <input type="checkbox" checked={prefs.enabled} onChange={(e) => sound.set({ enabled: e.target.checked })} className="h-5 w-5 accent-[#FFB21A]" />
             Play auction sounds
           </label>
           <Slider label="Master volume" value={prefs.master} onChange={(v) => sound.set({ master: v })} />

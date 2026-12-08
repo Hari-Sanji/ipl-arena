@@ -12,6 +12,7 @@ process.env.MONGODB_URI = '';
 process.env.ADMIN_USERNAME = 'boss';
 process.env.ADMIN_PASSWORD = 'test-admin-pass';
 process.env.JWT_SECRET = 'test-secret';
+process.env.NEXT_PLAYER_DELAY_MS = '60000'; // keep auto-picks out of the way; the test brings players out itself
 
 const { createServer } = await import('../src/index.js');
 const { io: ioc } = await import('socket.io-client');
@@ -119,14 +120,14 @@ test('full auction flow with server-side validation', { timeout: 60000 }, async 
   const big = await emit(ra.ok ? sa : sb, 'bid', { amount: 999999 });
   assert.equal(big.ok, false);
 
-  // Let the timer run out: bidding closes on the server and the admin decides.
-  const closed = new Promise((res) => sadm.once('lot:closed', res));
-  await closed;
-  assert.equal(r.s.lot.phase, 'closed');
-  assert.equal((await emit(other, 'bid', { amount: amount + 20 })).ok, false, 'no bids after time is up');
+  // Let the timer run out: the server sells to the highest bidder automatically.
   const winner = r.s.lot.leader;
   const price = r.s.lot.currentBid;
-  assert.equal((await emit(sadm, 'admin:action', { type: 'sell' })).ok, true);
+  await new Promise((res) => sadm.once('lot:closed', res));
+  await wait(50);
+  assert.equal(r.s.lot, null, 'player decided without the admin');
+  assert.equal((await emit(other, 'bid', { amount: amount + 20 })).ok, false, 'no bids after time is up');
+  assert.ok(r.s.nextAt > Date.now(), 'next player is scheduled automatically');
   assert.equal(r.s.teams[winner].players.length, 1);
   assert.equal(r.s.teams[winner].purse, r.s.teams[winner].startPurse - price);
   assert.equal(r.s.pool[kohli.id].status, 'sold');
@@ -183,4 +184,40 @@ test('full auction flow with server-side validation', { timeout: 60000 }, async 
   const x = await fetch(`${base}/api/rooms/${code}/export.xlsx`, { headers: { authorization: `Bearer ${a.body.token}` } });
   assert.equal(x.status, 200);
   assert.ok((await x.arrayBuffer()).byteLength > 1000);
+});
+
+test('auto-run: unsold on no bids, then a random player from the set comes out', { timeout: 30000 }, async () => {
+  const adm = await post('/api/auth/admin/login', { username: 'boss', password: 'test-admin-pass' });
+  const u1 = await post('/api/auth/register', { username: 'carol', password: 'secret3' });
+  const u2 = await post('/api/auth/register', { username: 'dave', password: 'secret4' });
+  const room = await post('/api/admin/rooms', { name: 'Auto', config: { timerSeconds: 6 } }, adm.body.token);
+  const code = room.body.code;
+  const s1 = await connect(u1.body.token);
+  const s2 = await connect(u2.body.token);
+  const sa = await connect(adm.body.token);
+  for (const s of [s1, s2, sa]) await emit(s, 'room:join', { code });
+  await emit(s1, 'team:select', { team: 'RR' });
+  await emit(s2, 'team:select', { team: 'GT' });
+  await emit(sa, 'admin:action', { type: 'start' });
+  const r = srv.manager.rooms.get(code);
+  // Shorten the pause between players for this test.
+  r.scheduleNextOriginal = r.scheduleNext;
+  r.scheduleNext = (d) => r.scheduleNextOriginal(Math.min(d ?? 300, 300));
+  await emit(sa, 'admin:action', { type: 'startSet', setId: 'wicketkeepers' });
+  await wait(600);
+  assert.ok(r.s.lot, 'first player comes out by itself after the set opens');
+  const first = r.s.lot.playerId;
+  assert.equal(r.s.pool[first].setId, 'wicketkeepers');
+  // nobody bids: unsold automatically, then the next player appears
+  await new Promise((res) => sa.once('lot:closed', res));
+  await wait(50);
+  assert.equal(r.s.pool[first].status, 'unsold');
+  await wait(600);
+  assert.ok(r.s.lot && r.s.lot.playerId !== first, 'a new player is on stage');
+  assert.equal(r.s.pool[r.s.lot.playerId].setId, 'wicketkeepers');
+  // pause stops the auto-run
+  await emit(sa, 'admin:action', { type: 'skip' });
+  await emit(sa, 'admin:action', { type: 'pause' });
+  await wait(600);
+  assert.equal(r.s.lot, null, 'nothing comes out while paused');
 });

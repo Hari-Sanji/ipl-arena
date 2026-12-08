@@ -48,38 +48,42 @@ function useCountdown(lot, paused, serverNow, total) {
   return ms;
 }
 
-function CountdownRing({ ms, total, phase, paused }) {
-  const frac = total ? Math.min(1, ms / (total * 1000)) : 0;
-  const secs = Math.ceil(ms / 1000);
-  const urgent = phase === 'bidding' && !paused && ms <= 3000;
-  const color = phase !== 'bidding' ? '#9AA2D6' : urgent ? '#FF3B5C' : frac > 0.5 ? '#B48CFF' : '#F5B82E';
-  const R = 52;
-  const C = 2 * Math.PI * R;
+// One light per second, like the LED zing bails. The last three turn red and blink.
+function BailLights({ ms, total, phase, paused }) {
+  const secs = phase === 'bidding' ? Math.ceil(ms / 1000) : 0;
+  const urgent = phase === 'bidding' && !paused && ms <= 3000 && ms > 0;
   return (
-    <div className={`relative h-36 w-36 shrink-0 ${urgent ? 'animate-pulse' : ''}`} role="timer" aria-live="off" aria-label={`${secs} seconds left`}>
-      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-        <circle cx="60" cy="60" r={R} fill="none" stroke="#28336E" strokeWidth="9" />
-        <circle
-          cx="60"
-          cy="60"
-          r={R}
-          fill="none"
-          stroke={color}
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray={C}
-          strokeDashoffset={C * (1 - frac)}
-          style={{ filter: `drop-shadow(0 0 8px ${color})`, transition: 'stroke 200ms' }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="num text-6xl leading-none" style={{ color }}>
-          {phase === 'bidding' ? secs : 0}
-        </span>
-        <span className="text-xs text-haze">{paused ? 'paused' : phase === 'bidding' ? 'seconds' : 'closed'}</span>
+    <div className="flex flex-col items-center gap-2" role="timer" aria-live="off" aria-label={`${secs} seconds left`}>
+      <span className={`num text-[5.5rem] leading-[0.8] ${urgent ? 'text-alarm' : 'text-chalk'}`}>{secs}</span>
+      <div className="flex gap-1.5" aria-hidden>
+        {Array.from({ length: total }, (_, i) => {
+          const lit = i < secs;
+          const red = lit && secs <= 3;
+          return (
+            <span
+              key={i}
+              className={`h-3 w-5 rounded-sm transition-colors duration-150 ${red ? `bg-alarm ${urgent ? 'bail-urgent' : ''}` : lit ? 'bg-gold' : 'bg-night'}`}
+              style={{ boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.35)' }}
+            />
+          );
+        })}
       </div>
+      <span className="text-xs text-haze">{paused ? 'Paused' : phase === 'bidding' ? 'seconds left' : 'Time up'}</span>
     </div>
   );
+}
+
+function NextPlayerCountdown({ nextAt, serverNow }) {
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (!nextAt) return;
+    const tick = () => setLeft(Math.max(0, Math.ceil((nextAt - serverNow()) / 1000)));
+    tick();
+    const t = setInterval(tick, 200);
+    return () => clearInterval(t);
+  }, [nextAt, serverNow]);
+  if (!nextAt) return null;
+  return <span className="num text-gold">{left}</span>;
 }
 
 // ---------- the stage ----------
@@ -131,16 +135,15 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
         {/* CENTER: the stage */}
         <section className="order-1 lg:order-2">
           <div className="panel neon-edge relative min-h-[520px] overflow-clip p-4 sm:p-6">
-            <div className="floodlights" aria-hidden />
             <div className="relative">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="slant bg-volt px-5 pb-0.5 pt-1.5 font-display text-xl leading-none">
+                <span className="rounded-sm bg-chalk px-3 pb-0.5 pt-1 font-display text-xl font-extrabold leading-none text-night">
                   {state.currentSet ? setName(state.currentSet) : 'Between sets'}
                 </span>
                 {state.currentSet && (
                   <span className="text-sm text-haze">{pool.filter((p) => p.setId === state.currentSet && p.status === 'pending').length} players left in this set</span>
                 )}
-                {state.paused && <span className="rounded bg-alarm px-2 pt-0.5 font-display text-lg text-white">PAUSED</span>}
+                {state.paused && <span className="rounded-sm bg-alarm px-2 pt-0.5 font-display text-lg font-extrabold text-chalk">Paused</span>}
               </div>
 
               <AnimatePresence mode="wait">
@@ -154,7 +157,6 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
                     className="mt-5 grid items-center gap-6 md:grid-cols-[auto_1fr]"
                   >
                     <div className="relative mx-auto">
-                      <div className="absolute -inset-x-10 -top-24 h-64 bg-[radial-gradient(ellipse_at_top,rgba(255,240,200,.28),transparent_65%)]" aria-hidden />
                       <PlayerAvatar player={player} size={168} />
                     </div>
                     <div className="min-w-0 text-center md:text-left">
@@ -162,7 +164,7 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
                         <RolePill roleCode={player.roleCode}>{player.role}</RolePill>
                         <span className="text-sm text-haze">{player.category}</span>
                       </div>
-                      <h1 className="mt-1 font-display text-[clamp(3rem,6vw,5.2rem)] font-semibold leading-[0.85]">{player.name}</h1>
+                      <h1 className="mt-1 font-display text-[clamp(3rem,6vw,5.4rem)] font-black uppercase leading-[0.85] tracking-tight">{player.name}</h1>
                       <p className="mt-2 text-sm text-haze">
                         {player.nationality}, age {na(player.age)}. {na(player.battingStyle)}. {na(player.bowlingStyle)}.
                       </p>
@@ -178,8 +180,20 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
                   </motion.div>
                 ) : (
                   <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="py-16 text-center">
-                    <p className="font-display text-5xl text-haze">{state.currentSet ? 'Next player coming up' : 'Waiting for the next set'}</p>
-                    <p className="mt-2 text-sm text-haze">The auctioneer brings each player to the stage.</p>
+                    <p className="font-display text-6xl font-extrabold text-chalk/80">
+                      {state.nextAt ? (
+                        <>
+                          Next player in <NextPlayerCountdown nextAt={state.nextAt} serverNow={room.serverNow} />
+                        </>
+                      ) : state.currentSet ? (
+                        'Next player coming up'
+                      ) : (
+                        'Waiting for the next set'
+                      )}
+                    </p>
+                    <p className="mt-2 text-sm text-haze">
+                      {state.currentSet ? 'Players are picked at random from this set.' : 'The auctioneer opens the next set.'}
+                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -187,14 +201,11 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
               {lot && (
                 <div className="mt-6 flex flex-col items-center gap-5 border-t border-line/60 pt-5 sm:flex-row sm:justify-between">
                   <BidDisplay lot={lot} />
-                  <CountdownRing ms={ms} total={state.paused && lot.remainingMs ? total : total} phase={lot.phase} paused={state.paused} />
+                  <BailLights ms={ms} total={total} phase={lot.phase} paused={state.paused} />
                 </div>
               )}
 
               {!isAdmin && <BidButton state={state} myTeam={myTeam} player={player} act={act} ms={ms} />}
-              {lot?.phase === 'closed' && !isAdmin && (
-                <p className="mt-4 text-center font-display text-2xl text-gold">Bidding closed. Waiting for the auctioneer’s decision.</p>
-              )}
             </div>
             <ResultOverlay last={state.lastResult} players={players} soldCount={pool.filter((p) => p.status === 'sold').length} />
           </div>
@@ -215,32 +226,54 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
   );
 }
 
+// The price is shown on manual-scoreboard plates; each plate flips when its character changes.
+function Plates({ text, tone }) {
+  return (
+    <span className="flex gap-1" aria-label={text}>
+      {text.split('').map((ch, i) =>
+        ch === '.' ? (
+          <span key={i} className={`num self-end px-0.5 text-[clamp(3rem,6vw,4.4rem)] leading-[0.8] ${tone}`} aria-hidden>
+            .
+          </span>
+        ) : (
+        <span key={i} className="plate h-[clamp(4.2rem,8vw,6.2rem)] w-[clamp(2.7rem,5vw,3.9rem)] overflow-hidden [perspective:400px]" aria-hidden>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={ch}
+              initial={{ rotateX: -90, opacity: 0 }}
+              animate={{ rotateX: 0, opacity: 1 }}
+              exit={{ rotateX: 90, opacity: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className={`num text-[clamp(3.6rem,7vw,5.4rem)] leading-none ${tone}`}
+              style={{ marginTop: '0.12em' }}
+            >
+              {ch}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        ),
+      )}
+    </span>
+  );
+}
+
 function BidDisplay({ lot }) {
   const amount = lot.leader ? lot.currentBid : lot.basePrice;
   const { value, unit } = moneyParts(amount);
   return (
     <div className="text-center sm:text-left">
-      <p className="text-sm text-haze">{lot.leader ? 'Current bid' : 'Base price'}</p>
-      <div className="flex items-end justify-center gap-3 sm:justify-start">
-        <AnimatePresence mode="popLayout">
-          <motion.span
-            key={amount + (lot.leader || '')}
-            initial={{ scale: 1.35, color: '#FFFFFF', opacity: 0 }}
-            animate={{ scale: 1, color: lot.leader ? '#F5B82E' : '#EEF0FF', opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-            className="num text-[clamp(4.5rem,9vw,7.5rem)] leading-[0.8]"
-          >
-            ₹{value}
-          </motion.span>
-        </AnimatePresence>
-        <span className="num pb-2 text-4xl text-haze">{unit}</span>
+      <p className="mb-1.5 text-sm text-haze">{lot.leader ? 'Current bid' : 'Base price'}</p>
+      <div className="flex items-end justify-center gap-2 sm:justify-start">
+        <span className="num pb-1 text-4xl text-haze">₹</span>
+        <Plates text={value} tone={lot.leader ? 'text-gold' : 'text-chalk'} />
+        <span className="num pb-1 text-4xl text-haze">{unit}</span>
       </div>
-      <div className="mt-2 flex h-9 items-center justify-center gap-2 sm:justify-start">
+      <div className="mt-3 flex h-9 items-center justify-center gap-2 sm:justify-start">
         {lot.leader ? (
-          <>
+          <motion.span key={lot.leader + lot.currentBid} initial={{ x: -8, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="flex items-center gap-2">
             <TeamBadge code={lot.leader} size={34} ring />
             <span className="font-semibold">{lot.bids.at(-1)?.by} leads</span>
-          </>
+          </motion.span>
         ) : (
           <span className="text-sm text-haze">No bids yet</span>
         )}
@@ -284,12 +317,12 @@ function BidButton({ state, myTeam, player, act, ms }) {
 
   if (!myTeam) return <p className="mt-5 text-center text-sm text-haze">{reason}</p>;
   return (
-    <div className="sticky bottom-11 z-20 -mx-2 mt-6 rounded-md bg-navy/90 px-2 pb-1 pt-2 backdrop-blur">
+    <div className="sticky bottom-11 z-20 -mx-2 mt-6 rounded bg-navy px-2 pb-1 pt-2">
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={bid}
         disabled={!!reason || busy}
-        className="slant w-full bg-gold px-6 pb-2 pt-3 font-display text-4xl leading-none text-night shadow-gold transition hover:bg-amber disabled:cursor-not-allowed disabled:bg-panel disabled:text-haze disabled:shadow-none"
+        className="w-full rounded bg-gold px-6 pb-2 pt-3 font-display text-4xl font-black uppercase leading-none text-night shadow-gold transition hover:bg-amber disabled:cursor-not-allowed disabled:bg-panel disabled:text-haze disabled:shadow-none"
       >
         {reason ? (lot?.leader === myTeam.code ? `You lead at ${money(lot.currentBid)}` : 'Bid unavailable') : `Bid ${money(state.nextBid)}`}
       </motion.button>
@@ -416,7 +449,7 @@ function PurseStrip({ state, pool, setName }) {
                 <span className="font-display text-lg leading-none">{t.code}</span>
                 <div>
                   <div className="h-2 overflow-hidden rounded bg-night">
-                    <motion.div className="h-full bg-gradient-to-r from-volt to-gold" animate={{ width: `${spentPct}%` }} />
+                    <motion.div className="h-full bg-gold" animate={{ width: `${spentPct}%` }} />
                   </div>
                   <span className="text-haze">{Math.round(spentPct)}% of purse spent</span>
                 </div>
@@ -459,8 +492,8 @@ function Ticker({ events }) {
   if (!items.length) return null;
   const line = items.map((e) => e.text);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 flex h-9 items-center overflow-hidden border-t border-gold/40 bg-night/95">
-      <span className="slant-r z-10 flex h-full shrink-0 items-center bg-gold pl-3 pr-6 font-display text-lg text-night">LIVE</span>
+    <div className="fixed inset-x-0 bottom-0 z-20 flex h-9 items-center overflow-hidden border-t border-line bg-night">
+      <span className="z-10 flex h-full shrink-0 items-center bg-alarm px-4 font-display text-lg font-extrabold text-chalk">Live</span>
       <div className="relative flex-1 overflow-hidden">
         <div className="ticker-track flex w-max gap-10 whitespace-nowrap text-sm">
           {[...line, ...line].map((t, i) => (
@@ -483,7 +516,7 @@ function ResultOverlay({ last, players, soldCount }) {
     if (Date.now() - last.t > 8000 || last.status === 'skipped') return;
     setShow(last);
     if (last.status === 'sold' && (last.price >= 1000 || soldCount === 1 || soldCount % 25 === 0)) {
-      confetti({ particleCount: 160, spread: 90, origin: { y: 0.35 }, colors: ['#F5B82E', '#7B2FF7', '#EEF0FF'], disableForReducedMotion: true });
+      confetti({ particleCount: 160, spread: 90, origin: { y: 0.35 }, colors: ['#FFB21A', '#F1EEE2', '#E0443E'], disableForReducedMotion: true });
     }
     const t = setTimeout(() => setShow(null), 3200);
     return () => clearTimeout(t);
@@ -492,22 +525,22 @@ function ResultOverlay({ last, players, soldCount }) {
   return (
     <AnimatePresence>
       {show && p && (
-        <motion.div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-night/80 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-night/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           {show.status === 'sold' && (
             <motion.svg viewBox="0 0 100 100" className="mb-2 h-20 w-20" initial={{ rotate: -60, y: -30 }} animate={{ rotate: [-60, 15, 0], y: [-30, 4, 0] }} transition={{ duration: 0.45 }} aria-hidden>
-              <rect x="20" y="18" width="46" height="22" rx="4" fill="#F5B82E" transform="rotate(-30 43 29)" />
-              <rect x="46" y="34" width="10" height="56" rx="3" fill="#B48CFF" transform="rotate(-30 51 62)" />
+              <rect x="20" y="18" width="46" height="22" rx="4" fill="#FFB21A" transform="rotate(-30 43 29)" />
+              <rect x="46" y="34" width="10" height="56" rx="3" fill="#C9A26B" transform="rotate(-30 51 62)" />
             </motion.svg>
           )}
           <motion.p
             initial={{ scale: 2.4, opacity: 0, rotate: -8 }}
             animate={{ scale: 1, opacity: 1, rotate: -4 }}
             transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-            className={`border-4 px-6 pt-2 font-display text-8xl leading-none ${show.status === 'sold' ? 'border-gold text-gold' : 'border-alarm text-alarm'}`}
+            className={`border-[6px] px-7 pt-2 font-display text-8xl font-black uppercase leading-none ${show.status === 'sold' ? 'border-gold text-gold' : 'border-alarm text-alarm'}`}
           >
             {show.status === 'sold' ? 'SOLD' : 'UNSOLD'}
           </motion.p>
-          <p className="mt-4 font-display text-4xl">{p.name}</p>
+          <p className="mt-4 font-display text-4xl font-extrabold uppercase">{p.name}</p>
           {show.status === 'sold' && (
             <div className="mt-2 flex items-center gap-3">
               <TeamBadge code={show.team} size={44} ring />

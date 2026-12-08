@@ -12,67 +12,53 @@ body,
   min-height: 100%;
 }
 
+/* The page is the outfield at night: broad mowing stripes in two greens. */
 body {
-  @apply bg-night font-body text-chalk antialiased;
-  background-image:
-    radial-gradient(1200px 500px at 50% -10%, rgba(123, 47, 247, 0.28), transparent 60%),
-    radial-gradient(900px 400px at 100% 110%, rgba(245, 184, 46, 0.08), transparent 60%);
+  @apply bg-outfield font-body text-chalk antialiased;
+  background-image: repeating-linear-gradient(90deg, #0d2418 0 140px, #10291c 140px 280px);
   background-attachment: fixed;
 }
 
 :focus-visible {
-  outline: 2px solid #f5b82e;
+  outline: 2px solid #ffb21a;
   outline-offset: 2px;
 }
 
-/* Broadcast-graphics slants: the angled panel edges used across the app. */
-.slant {
-  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-}
-.slant-r {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
-}
-.slant-l {
-  clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
-}
-
+/* Boards: flat, painted edge, no glow. */
 .panel {
-  @apply rounded-md border border-line/80 bg-navy/80 backdrop-blur;
+  @apply rounded border border-line bg-navy;
 }
 .neon-edge {
+  border-top: 3px solid #ffb21a;
+}
+
+/* Manual scoreboard plate: one character per plate with the hinge line across the middle. */
+.plate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a1711;
+  border-radius: 3px;
   box-shadow:
-    inset 0 0 0 1px rgba(180, 140, 255, 0.35),
-    0 0 30px -12px rgba(123, 47, 247, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+.plate::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .num {
-  font-family: Teko, Impact, sans-serif;
+  font-family: 'Big Shoulders Display', Impact, sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-}
-
-/* Floodlights sweeping over the auction stage */
-.floodlights {
-  position: absolute;
-  inset: -20% -10% auto -10%;
-  height: 140%;
-  pointer-events: none;
-  background:
-    conic-gradient(from 200deg at 12% -8%, transparent 0deg, rgba(255, 244, 214, 0.16) 12deg, transparent 26deg),
-    conic-gradient(from 135deg at 88% -8%, transparent 0deg, rgba(198, 176, 255, 0.18) 12deg, transparent 26deg);
-  filter: blur(6px);
-  animation: sweep 9s ease-in-out infinite alternate;
-  transform-origin: top center;
-}
-@keyframes sweep {
-  from {
-    transform: rotate(-3deg);
-    opacity: 0.75;
-  }
-  to {
-    transform: rotate(3deg);
-    opacity: 1;
-  }
+  font-weight: 800;
 }
 
 .ticker-track {
@@ -87,14 +73,23 @@ body {
   }
 }
 
+@keyframes bail-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.bail-urgent {
+  animation: bail-blink 0.5s steps(1) infinite;
+}
+
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: #28336e transparent;
+  scrollbar-color: #2a4a3b transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floodlights,
-  .ticker-track {
+  .ticker-track,
+  .bail-urgent {
     animation: none;
   }
   *,
@@ -103,4 +98,9 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Big Shoulders is bundled from 700 up; display text defaults to 800 unless a class says otherwise. */
+:where(.font-display) {
+  font-weight: 800;
 }

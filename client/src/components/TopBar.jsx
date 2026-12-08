@@ -6,7 +6,7 @@ export default function TopBar({ children }) {
   const { user, logout } = useSession();
   const nav = useNavigate();
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-night/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-night">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-2.5">
         <Link to={user?.role === 'admin' ? '/admin' : '/'} aria-label="IPL ARENA home" className="shrink-0">
           <Wordmark />

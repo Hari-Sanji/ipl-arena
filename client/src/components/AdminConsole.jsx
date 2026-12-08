@@ -39,28 +39,11 @@ export default function AdminConsole({ state, pool, act, setName, onProfile }) {
         </div>
       </div>
 
-      {/* Decision after the clock runs out */}
-      {lot?.phase === 'closed' && (
-        <div className="mb-4 rounded-md border border-gold bg-gold/10 p-4">
-          <p className="font-display text-2xl leading-none">Time is up for {players.get(lot.playerId)?.name}</p>
-          <p className="mt-1 text-sm text-haze">
-            {leaderTeam ? `${leaderTeam} has the highest bid at ${money(lot.currentBid)}.` : 'Nobody bid on this player.'}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {leaderTeam && (
-              <Button variant="gold" size="lg" onClick={() => a('sell')}>
-                Confirm sold to {leaderTeam}
-              </Button>
-            )}
-            <Button variant="danger" size="lg" onClick={() => a('unsold')}>
-              Mark unsold
-            </Button>
-          </div>
-        </div>
-      )}
-
       {lot?.phase === 'bidding' && (
         <div className="mb-4 flex flex-wrap gap-2">
+          <span className="self-center text-sm text-haze">
+            When the clock hits zero the player goes to the highest bidder automatically. Override:
+          </span>
           <Button variant="gold" disabled={!leaderTeam} onClick={() => a('sell')}>
             Sell now{leaderTeam ? ` to ${leaderTeam}` : ''}
           </Button>
@@ -73,8 +56,15 @@ export default function AdminConsole({ state, pool, act, setName, onProfile }) {
 
       {!lot && state.currentSet && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <Button variant="gold" size="lg" disabled={state.paused} onClick={() => a('present')}>
-            Bring out next player
+          <span className="mr-2 text-sm text-haze">
+            {state.paused
+              ? 'Paused. Resume to continue the set.'
+              : state.nextAt
+                ? 'A random player from this set comes out in a few seconds.'
+                : 'Bring out the next player.'}
+          </span>
+          <Button variant="gold" disabled={state.paused} onClick={() => a('present')}>
+            Next player now
           </Button>
           <Button onClick={() => setPicker(true)} disabled={state.paused}>
             Choose a player
@@ -90,7 +80,9 @@ export default function AdminConsole({ state, pool, act, setName, onProfile }) {
 
       {!lot && !state.currentSet && (
         <div className="mb-4">
-          <p className="mb-2 text-sm text-haze">{anyPending ? 'Open the next set.' : 'All sets are done.'}</p>
+          <p className="mb-2 text-sm text-haze">
+            {anyPending ? 'Open the next set. Players then come out one by one, picked at random.' : 'All sets are done.'}
+          </p>
           <div className="flex flex-wrap gap-2">
             {order.map((id) => {
               const n = pendingIn(id).length;

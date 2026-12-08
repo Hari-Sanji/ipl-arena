@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/hind": "^5.3.1",
-    "@fontsource/teko": "^5.3.1",
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^11.15.0",
     "jspdf": "^2.5.2",

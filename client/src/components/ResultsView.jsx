@@ -9,9 +9,9 @@ import { Button, TeamBadge } from './ui.jsx';
 import PlayerProfile from './PlayerProfile.jsx';
 
 // Chart palette, validated for colour-blind separation on the dark panel colour.
-const C = { batting: '#C98C0C', bowling: '#9B6FF0', allRounder: '#1FA89C', balance: '#EE6440', muted: '#3A4683' };
-const axis = { stroke: '#9AA2D6', fontSize: 12 };
-const tooltipStyle = { contentStyle: { background: '#0D1538', border: '1px solid #28336E', borderRadius: 6, color: '#EEF0FF' }, cursor: { fill: 'rgba(180,140,255,.08)' } };
+const C = { batting: '#C98C0C', bowling: '#3FA56B', allRounder: '#4E96D2', balance: '#D8604E', muted: '#2E4A3D' };
+const axis = { stroke: '#9AB2A4', fontSize: 12 };
+const tooltipStyle = { contentStyle: { background: '#0F2219', border: '1px solid #2A4A3B', borderRadius: 4, color: '#F1EEE2' }, cursor: { fill: 'rgba(241,238,226,.06)' } };
 
 function ScoreBar({ label, value, color }) {
   return (
@@ -36,7 +36,7 @@ export default function ResultsView({ history: h, downloadPath }) {
   const winner = top[0];
 
   useEffect(() => {
-    if (Date.now() - h.completedAt < 60000) confetti({ particleCount: 220, spread: 110, origin: { y: 0.3 }, colors: ['#F5B82E', '#7B2FF7', '#EEF0FF'], disableForReducedMotion: true });
+    if (Date.now() - h.completedAt < 60000) confetti({ particleCount: 220, spread: 110, origin: { y: 0.3 }, colors: ['#FFB21A', '#F1EEE2', '#E0443E'], disableForReducedMotion: true });
   }, [h.completedAt]);
 
   const breakdown = top.map((t) => ({ team: t.code, Batting: t.batting, Bowling: t.bowling, 'All-rounders': t.allRounder, Balance: t.balance }));
@@ -67,7 +67,6 @@ export default function ResultsView({ history: h, downloadPath }) {
   return (
     <main className="mx-auto max-w-[1300px] space-y-8 px-4 py-8">
       <section className="panel neon-edge relative overflow-hidden p-6">
-        <div className="floodlights" aria-hidden />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>
             <p className="text-sm text-haze">
@@ -110,7 +109,7 @@ export default function ResultsView({ history: h, downloadPath }) {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06 }}
-              className={`panel grid items-center gap-4 p-4 md:grid-cols-[56px_220px_110px_1fr] ${i === 0 ? 'border-gold/70 shadow-gold' : ''}`}
+              className={`panel grid items-center gap-4 p-4 md:grid-cols-[56px_220px_110px_1fr] ${i === 0 ? 'border-gold' : ''}`}
             >
               <span className="num text-6xl leading-none text-haze">{t.rank}</span>
               <div className="flex items-center gap-3">
@@ -164,11 +163,11 @@ export default function ResultsView({ history: h, downloadPath }) {
           <p className="mb-2 text-xs text-haze">Each part is out of 100.</p>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={breakdown} barGap={2} barCategoryGap="22%">
-              <CartesianGrid stroke="#28336E" strokeOpacity={0.5} vertical={false} />
-              <XAxis dataKey="team" tick={axis} stroke="#28336E" />
-              <YAxis domain={[0, 100]} tick={axis} stroke="#28336E" width={32} />
+              <CartesianGrid stroke="#2A4A3B" strokeOpacity={0.5} vertical={false} />
+              <XAxis dataKey="team" tick={axis} stroke="#2A4A3B" />
+              <YAxis domain={[0, 100]} tick={axis} stroke="#2A4A3B" width={32} />
               <Tooltip {...tooltipStyle} />
-              <Legend wrapperStyle={{ fontSize: 12, color: '#EEF0FF' }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: '#F1EEE2' }} />
               <Bar dataKey="Batting" fill={C.batting} radius={[4, 4, 0, 0]} animationDuration={900} />
               <Bar dataKey="Bowling" fill={C.bowling} radius={[4, 4, 0, 0]} animationDuration={900} />
               <Bar dataKey="All-rounders" fill={C.allRounder} radius={[4, 4, 0, 0]} animationDuration={900} />
@@ -181,9 +180,9 @@ export default function ResultsView({ history: h, downloadPath }) {
           <p className="mb-2 text-xs text-haze">In crore. Spent plus left equals the starting purse.</p>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={spend} layout="vertical" barCategoryGap="25%">
-              <CartesianGrid stroke="#28336E" strokeOpacity={0.5} horizontal={false} />
-              <XAxis type="number" tick={axis} stroke="#28336E" />
-              <YAxis type="category" dataKey="team" tick={axis} stroke="#28336E" width={44} />
+              <CartesianGrid stroke="#2A4A3B" strokeOpacity={0.5} horizontal={false} />
+              <XAxis type="number" tick={axis} stroke="#2A4A3B" />
+              <YAxis type="category" dataKey="team" tick={axis} stroke="#2A4A3B" width={44} />
               <Tooltip {...tooltipStyle} formatter={(v) => `₹${v} Cr`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="Spent" stackId="p" fill={C.batting} animationDuration={900} />
@@ -196,9 +195,9 @@ export default function ResultsView({ history: h, downloadPath }) {
           <p className="mb-2 text-xs text-haze">Players high and to the left were bargains. Hover a dot for the player.</p>
           <ResponsiveContainer width="100%" height={320}>
             <ScatterChart margin={{ left: 0, right: 16, top: 8, bottom: 16 }}>
-              <CartesianGrid stroke="#28336E" strokeOpacity={0.5} />
-              <XAxis type="number" dataKey="price" name="Price" unit=" Cr" tick={axis} stroke="#28336E" label={{ value: 'Price (₹ Cr)', position: 'insideBottom', offset: -8, fill: '#9AA2D6', fontSize: 12 }} />
-              <YAxis type="number" dataKey="rating" name="Rating" domain={[0, 100]} tick={axis} stroke="#28336E" width={32} />
+              <CartesianGrid stroke="#2A4A3B" strokeOpacity={0.5} />
+              <XAxis type="number" dataKey="price" name="Price" unit=" Cr" tick={axis} stroke="#2A4A3B" label={{ value: 'Price (₹ Cr)', position: 'insideBottom', offset: -8, fill: '#9AB2A4', fontSize: 12 }} />
+              <YAxis type="number" dataKey="rating" name="Rating" domain={[0, 100]} tick={axis} stroke="#2A4A3B" width={32} />
               <ZAxis range={[70, 70]} />
               <Tooltip
                 {...tooltipStyle}
@@ -215,7 +214,7 @@ export default function ResultsView({ history: h, downloadPath }) {
                   );
                 }}
               />
-              <Scatter data={scatter} fill={C.bowling} stroke="#0D1538" strokeWidth={2} />
+              <Scatter data={scatter} fill={C.bowling} stroke="#0F2219" strokeWidth={2} />
             </ScatterChart>
           </ResponsiveContainer>
         </div>

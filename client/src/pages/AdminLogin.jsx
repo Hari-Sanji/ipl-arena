@@ -27,7 +27,7 @@ export default function AdminLogin() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-5">
-      <form onSubmit={submit} className="panel w-full max-w-sm space-y-4 border-gold/50 p-6 shadow-gold">
+      <form onSubmit={submit} className="panel w-full max-w-sm space-y-4 neon-edge p-6">
         <Link to="/">
           <Wordmark />
         </Link>

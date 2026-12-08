@@ -30,7 +30,6 @@ export default function Landing() {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      <div className="floodlights" aria-hidden />
       <header className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Wordmark />
         <nav className="flex items-center gap-4 text-sm">
@@ -47,7 +46,7 @@ export default function Landing() {
               <Link to="/login" className="text-haze hover:text-chalk">
                 Log in
               </Link>
-              <Link to="/register" className="rounded bg-volt px-3 py-1.5 font-semibold text-white">
+              <Link to="/register" className="rounded bg-gold px-3 py-1.5 font-semibold text-night">
                 Create account
               </Link>
             </>
@@ -57,18 +56,25 @@ export default function Landing() {
 
       <main className="relative mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-8 lg:grid-cols-[1.25fr_1fr] lg:pt-16">
         <section>
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
-            className="font-display text-[clamp(4.5rem,11vw,9.5rem)] font-semibold leading-[0.82] tracking-tight"
-          >
-            Bid.
-            <br />
-            Build.
-            <br />
-            Dominate.
-          </motion.h1>
+          <h1 className="space-y-2" aria-label="Bid. Build. Dominate.">
+            {['BID', 'BUILD', 'DOMINATE'].map((word, row) => (
+              <span key={word} className="flex gap-1" aria-hidden>
+                {word.split('').map((ch, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ rotateX: -90, opacity: 0 }}
+                    animate={{ rotateX: 0, opacity: 1 }}
+                    transition={{ delay: 0.15 + row * 0.35 + i * 0.05, duration: 0.3, ease: 'easeOut' }}
+                    className={`plate h-[clamp(3.4rem,7.5vw,5.6rem)] w-[clamp(2.4rem,5.2vw,3.9rem)] [transform-origin:top] ${row === 2 ? 'text-gold' : 'text-chalk'}`}
+                  >
+                    <span className="num text-[clamp(2.8rem,6.4vw,4.8rem)] font-black leading-none" style={{ marginTop: '0.1em' }}>
+                      {ch}
+                    </span>
+                  </motion.span>
+                ))}
+              </span>
+            ))}
+          </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-haze">
             Run a real IPL player auction with your friends. Each of you owns one franchise, the clock resets on every bid, and when the hammer
             falls the squads are ranked on how those players actually performed over the last three IPL seasons.
@@ -84,7 +90,7 @@ export default function Landing() {
 
         <section className="self-start">
           <form onSubmit={join} className="panel neon-edge p-6">
-            <h2 className="font-display text-4xl leading-none">Join an auction room</h2>
+            <h2 className="font-display text-4xl font-extrabold leading-none">Join an auction room</h2>
             <p className="mt-2 text-sm text-haze">Ask your auctioneer for the 6-character room code.</p>
             <input
               value={code}
@@ -94,7 +100,7 @@ export default function Landing() {
               }}
               placeholder="ABC123"
               aria-label="Room code"
-              className="num mt-5 w-full rounded border border-line bg-night/80 px-4 pb-1 pt-3 text-center text-5xl tracking-[0.3em] text-gold placeholder:text-haze/30 focus:border-gold focus:outline-none"
+              className="num mt-5 w-full rounded border border-line bg-night px-4 pb-1 pt-3 text-center text-5xl tracking-[0.3em] text-gold placeholder:text-haze/30 focus:border-gold focus:outline-none"
             />
             {error && <p className="mt-2 text-sm text-alarm">{error}</p>}
             <Button variant="gold" size="lg" className="mt-4 w-full" disabled={busy}>

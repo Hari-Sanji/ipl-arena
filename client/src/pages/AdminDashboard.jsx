@@ -322,7 +322,7 @@ function EditPlayer({ player, onClose, onSave, onDelete }) {
           <option value="spin">Spin</option>
         </Select>
         <label className="flex items-center gap-2 self-end pb-2 text-sm">
-          <input type="checkbox" checked={!!p.capped} onChange={set('capped')} className="h-4 w-4 accent-[#F5B82E]" /> Has played international cricket
+          <input type="checkbox" checked={!!p.capped} onChange={set('capped')} className="h-4 w-4 accent-[#FFB21A]" /> Has played international cricket
         </label>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button variant="gold">Save player</Button>

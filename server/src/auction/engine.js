@@ -14,6 +14,10 @@ import { analyzeAuction } from '../analytics.js';
 import { allPlayers } from '../players.js';
 
 export class RoomError extends Error {}
+
+// Pause between one player being decided and the next one walking out,
+// long enough for everyone to see the SOLD / UNSOLD screen.
+const NEXT_PLAYER_DELAY_MS = Number(process.env.NEXT_PLAYER_DELAY_MS) || 4000;
 const fail = (msg) => {
   throw new RoomError(msg);
 };
@@ -92,6 +96,7 @@ export class Room {
     this.s = doc;
     this.manager = manager;
     this.timer = null;
+    this.nextTimer = null;
     this.lastBidAt = new Map();
   }
 
@@ -213,6 +218,7 @@ export class Room {
     if (!this.pendingIn(setId).length) fail('That set has no players left.');
     this.s.currentSet = setId;
     this.log('set', `Set ${SET_BY_ID[setId].number}: ${SET_BY_ID[setId].name} is open`);
+    this.scheduleNext(1500);
     this.changed();
   }
 
@@ -221,6 +227,7 @@ export class Room {
     if (this.s.lot) fail('Finish the current player first.');
     const setId = this.s.currentSet;
     if (!setId) fail('No set is open.');
+    this.cancelNext();
     for (const pid of this.pendingIn(setId)) this.s.pool[pid].status = 'skipped';
     this.closeSetIfDone(true);
     this.changed();
@@ -253,23 +260,21 @@ export class Room {
     this.s.completedSets = this.s.completedSets.filter((s) => s !== 'final');
     this.s.currentSet = 'final';
     this.log('set', `Final round ${this.s.finalRounds}: ${leftovers.length} unsold players return`);
+    this.scheduleNext(1500);
     this.changed();
   }
 
   presentPlayer(playerId) {
     this.requireLive();
     if (this.s.paused) fail('Resume the auction first.');
-    if (this.s.lot) fail('Decide the current player first.');
+    if (this.s.lot) fail('Wait until the current player is sold or unsold.');
     const setId = this.s.currentSet;
     if (!setId) fail('Start a set first.');
     const pending = this.pendingIn(setId);
     if (!pending.length) fail('No players left in this set.');
-    let pid = playerId;
-    if (!pid) {
-      // Default order inside a set: highest base price first, then best rated.
-      const map = this.playersMap();
-      pid = pending.sort((a, b) => map.get(b).basePrice - map.get(a).basePrice || map.get(b).rating.overall - map.get(a).rating.overall)[0];
-    }
+    // Without a specific choice, the next player is picked at random from the set.
+    const pid = playerId || pending[crypto.randomInt(pending.length)];
+    this.cancelNext();
     if (!pending.includes(pid)) fail('That player is not waiting in the current set.');
     const player = this.playersMap().get(pid);
     const now = Date.now();
@@ -341,10 +346,41 @@ export class Room {
     if (Date.now() < lot.endsAt - 5) return this.armTimer(); // a bid moved the deadline
     lot.phase = 'closed';
     lot.closedAt = Date.now();
-    const player = this.playersMap().get(lot.playerId);
-    this.log('closed', lot.leader ? `Bidding closed: ${lot.leader} leads at ${formatLakh(lot.currentBid)} for ${player.name}` : `Bidding closed: no bids for ${player.name}`);
     this.manager.emit(this, 'lot:closed', { playerId: lot.playerId, leader: lot.leader, amount: lot.currentBid });
-    this.changed();
+    // Time is up: the highest bidder gets the player automatically; no bids means unsold.
+    try {
+      if (lot.leader) this.sell();
+      else this.markUnsold();
+    } catch (e) {
+      // The sale can only fail if the rules changed mid-lot; fall back to unsold.
+      if (!(e instanceof RoomError)) console.error('[auction]', e);
+      if (this.s.lot) this.markUnsold();
+    }
+  }
+
+  cancelNext() {
+    clearTimeout(this.nextTimer);
+    this.nextTimer = null;
+    this.s.nextAt = null;
+  }
+
+  // Bring out a random player from the open set after a short pause.
+  scheduleNext(delay = NEXT_PLAYER_DELAY_MS) {
+    this.cancelNext();
+    if (this.s.status !== 'live' || this.s.paused || this.s.lot) return;
+    const setId = this.s.currentSet;
+    if (!setId || !this.pendingIn(setId).length) return;
+    this.s.nextAt = Date.now() + delay;
+    this.nextTimer = setTimeout(() => {
+      this.nextTimer = null;
+      this.s.nextAt = null;
+      try {
+        this.presentPlayer();
+      } catch (e) {
+        if (!(e instanceof RoomError)) console.error('[auction]', e);
+        this.changed();
+      }
+    }, delay);
   }
 
   sell() {
@@ -370,6 +406,7 @@ export class Room {
     this.s.lot = null;
     this.manager.emit(this, 'sound', { kind: 'sold' });
     this.closeSetIfDone();
+    this.scheduleNext();
     this.changed();
   }
 
@@ -385,6 +422,7 @@ export class Room {
     this.s.lot = null;
     this.manager.emit(this, 'sound', { kind: 'unsold' });
     this.closeSetIfDone();
+    this.scheduleNext();
     this.changed();
   }
 
@@ -399,6 +437,7 @@ export class Room {
     this.log('skip', `Skipped: ${player.name} (can return in the final round)`, { playerId: player.id });
     this.s.lot = null;
     this.closeSetIfDone();
+    this.scheduleNext();
     this.changed();
   }
 
@@ -406,6 +445,7 @@ export class Room {
     this.requireLive();
     if (this.s.paused) return;
     this.s.paused = true;
+    this.cancelNext();
     const lot = this.s.lot;
     if (lot && lot.phase === 'bidding') {
       lot.remainingMs = Math.max(1000, lot.endsAt - Date.now());
@@ -424,6 +464,8 @@ export class Room {
       lot.endsAt = Date.now() + (lot.remainingMs || this.s.config.timerSeconds * 1000);
       lot.remainingMs = null;
       this.armTimer();
+    } else {
+      this.scheduleNext(1500);
     }
     this.log('resume', 'Auction resumed');
     this.changed();
@@ -431,13 +473,14 @@ export class Room {
 
   async complete() {
     this.requireLive();
-    if (this.s.lot) fail('Decide the current player first.');
+    if (this.s.lot) fail('Wait until the current player is sold or unsold.');
     const short = Object.values(this.s.teams).filter((t) => t.players.length < this.s.config.minSquad);
     if (short.length)
       fail(
         `These teams still need players: ${short.map((t) => `${t.code} (${t.players.length}/${this.s.config.minSquad})`).join(', ')}. Run a final round or keep going.`,
       );
     clearTimeout(this.timer);
+    this.cancelNext();
     const players = this.playersMap();
     const analysis = analyzeAuction(this.s, players);
     this.s.status = 'completed';
@@ -537,7 +580,9 @@ export class RoomManager {
         doc.paused = true;
         doc.lot.remainingMs = doc.config.timerSeconds * 1000;
       }
+      doc.nextAt = null;
       this.rooms.set(doc.code, room);
+      if (doc.status === 'live' && !doc.lot && !doc.paused) room.scheduleNext(3000);
     }
     if (docs.length) console.log(`[rooms] restored ${docs.length} active room(s)`);
   }
@@ -590,6 +635,7 @@ export class RoomManager {
     const room = await this.get(code);
     if (!room) return false;
     clearTimeout(room.timer);
+    room.cancelNext();
     this.io?.to(`room:${room.code}`).emit('room:deleted', { code: room.code });
     this.rooms.delete(room.code);
     await collection('rooms').deleteOne({ _id: room.code });

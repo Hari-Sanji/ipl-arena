@@ -28,7 +28,6 @@ export default function Lobby({ state, me, isAdmin, act }) {
     <main className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[1fr_360px]">
       <section className="space-y-6">
         <div className="panel relative overflow-hidden p-5">
-          <div className="floodlights opacity-60" aria-hidden />
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm text-haze">Room code</p>
@@ -55,10 +54,10 @@ export default function Lobby({ state, me, isAdmin, act }) {
                   whileTap={{ scale: 0.97 }}
                   disabled={isAdmin || takenByOther}
                   onClick={() => (mine ? act('team:release') : act('team:select', { team: t.code }))}
-                  className={`group relative flex flex-col items-center gap-2 overflow-hidden rounded-md border p-4 text-center transition ${
-                    mine ? 'border-gold bg-panel shadow-gold' : takenByOther ? 'border-line/50 bg-navy/40 opacity-70' : 'border-line bg-navy/70 hover:border-lilac'
+                  className={`group relative flex flex-col items-center gap-2 overflow-hidden rounded border p-4 pt-5 text-center transition ${
+                    mine ? 'border-gold bg-panel' : takenByOther ? 'border-line/50 bg-navy opacity-60' : 'border-line bg-navy hover:border-chalk/60'
                   } disabled:cursor-default`}
-                  style={{ backgroundImage: `linear-gradient(160deg, ${t.primary}33, transparent 60%)` }}
+                  style={{ borderTop: `4px solid ${t.primary}` }}
                   aria-pressed={mine}
                 >
                   <TeamBadge code={t.code} size={56} ring={mine} />
