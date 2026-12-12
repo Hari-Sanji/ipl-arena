@@ -8,6 +8,7 @@ import { Dot, PlayerAvatar, RolePill, TeamBadge } from './ui.jsx';
 import PlayerProfile, { seasonLine } from './PlayerProfile.jsx';
 import Chat from './Chat.jsx';
 import AdminConsole from './AdminConsole.jsx';
+import { SquadModal, SquadsTab } from './SquadView.jsx';
 
 // ---------- server-synchronised countdown ----------
 function useCountdown(lot, paused, serverNow, total) {
@@ -91,6 +92,8 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
   const { players, meta } = useSession();
   const [profile, setProfile] = useState(null);
   const [tab, setTab] = useState('bids');
+  const [squadPick, setSquadPick] = useState(null); // team shown in the Squads tab
+  const [squadModal, setSquadModal] = useState(null); // team opened from the Teams list
   const lot = state.lot;
   const player = lot ? players.get(lot.playerId) : null;
   const total = state.config.timerSeconds;
@@ -115,17 +118,19 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
           <div className="panel flex h-full max-h-[calc(100vh-240px)] min-h-[320px] flex-col p-3">
             <div className="mb-3 flex gap-1 rounded bg-night/60 p-1 text-sm" role="tablist">
               {[
-                ['bids', 'Live bids'],
+                ['bids', 'Bids'],
+                ['squads', me?.teamCode ? 'My squad' : 'Squads'],
                 ['chat', `Chat${state.chat.length ? ` (${state.chat.length})` : ''}`],
                 ['events', 'Activity'],
               ].map(([id, label]) => (
-                <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`flex-1 rounded px-2 py-1 ${tab === id ? 'bg-panel text-chalk' : 'text-haze'}`}>
+                <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap rounded px-1.5 py-1 ${tab === id ? 'bg-panel text-chalk' : 'text-haze'}`}>
                   {label}
                 </button>
               ))}
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
               {tab === 'bids' && <BidFeed lot={lot} state={state} players={players} />}
+              {tab === 'squads' && <SquadsTab state={state} me={me} selected={squadPick} onSelect={setSquadPick} onPlayer={setProfile} />}
               {tab === 'chat' && <Chat chat={state.chat} act={act} />}
               {tab === 'events' && <Activity events={state.events} />}
             </div>
@@ -207,7 +212,7 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
 
               {!isAdmin && <BidButton state={state} myTeam={myTeam} player={player} act={act} ms={ms} />}
             </div>
-            <ResultOverlay last={state.lastResult} players={players} soldCount={pool.filter((p) => p.status === 'sold').length} />
+            <ResultOverlay last={state.lastResult} players={players} soldCount={pool.filter((p) => p.status === 'sold').length} lotId={lot?.playerId} />
           </div>
 
           {isAdmin && <AdminConsole state={state} pool={pool} act={act} setName={setName} onProfile={setProfile} />}
@@ -215,12 +220,13 @@ export default function AuctionStage({ room, state, me, isAdmin, act }) {
 
         {/* RIGHT: teams */}
         <aside className="order-2 lg:order-3">
-          <TeamsRail state={state} me={me} />
+          <TeamsRail state={state} me={me} onOpen={setSquadModal} />
         </aside>
       </div>
 
       <PurseStrip state={state} pool={pool} setName={setName} />
       <Ticker events={state.events} />
+      <SquadModal state={state} code={squadModal} onClose={() => setSquadModal(null)} onPlayer={(p) => { setSquadModal(null); setProfile(p); }} />
       <PlayerProfile player={profile} onClose={() => setProfile(null)} />
     </main>
   );
@@ -390,24 +396,26 @@ function Activity({ events }) {
   );
 }
 
-function TeamsRail({ state, me }) {
+function TeamsRail({ state, me, onOpen }) {
   const { teamByCode } = useSession();
   const teams = Object.values(state.teams);
   const leader = state.lot?.leader;
   return (
     <div className="panel p-3">
-      <h2 className="mb-2 font-display text-2xl leading-none">Teams</h2>
+      <h2 className="font-display text-2xl leading-none">Teams</h2>
+      <p className="mb-2 text-xs text-haze">Tap a team to see its squad.</p>
       <ul className="space-y-2">
         {teams.map((t) => {
           const owner = state.participants[t.ownerId];
           const os = t.players.filter((p) => p.overseas).length;
           const isLeader = leader === t.code;
           return (
-            <motion.li
-              key={t.code}
-              layout
-              className={`relative flex items-center gap-3 rounded-md p-2 ${isLeader ? 'bg-gold/10 ring-1 ring-gold' : me?.teamCode === t.code ? 'bg-panel ring-1 ring-lilac/60' : 'bg-night/40'}`}
-            >
+            <motion.li key={t.code} layout>
+              <button
+                onClick={() => onOpen(t.code)}
+                aria-label={`${teamByCode[t.code]?.name} squad`}
+                className={`relative flex w-full items-center gap-3 rounded-md p-2 text-left transition hover:ring-1 hover:ring-chalk/40 ${isLeader ? 'bg-gold/10 ring-1 ring-gold' : me?.teamCode === t.code ? 'bg-panel ring-1 ring-lilac/60' : 'bg-night/40'}`}
+              >
               <TeamBadge code={t.code} size={40} ring={isLeader} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold leading-tight">{teamByCode[t.code]?.name}</p>
@@ -421,6 +429,7 @@ function TeamsRail({ state, me }) {
                   {t.players.length}/{state.config.maxSquad} players, {os} overseas
                 </p>
               </div>
+              </button>
             </motion.li>
           );
         })}
@@ -507,25 +516,41 @@ function Ticker({ events }) {
   );
 }
 
-function ResultOverlay({ last, players, soldCount }) {
+function ResultOverlay({ last, players, soldCount, lotId }) {
   const [show, setShow] = useState(null);
   const seen = useRef(last?.t);
+  const hideTimer = useRef(null);
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
+  // Runs once per new result. The hide timer lives in a ref, so later room updates
+  // (chat, someone going online) can no longer cancel it and leave SOLD stuck on screen.
   useEffect(() => {
     if (!last || last.t === seen.current) return;
     seen.current = last.t;
-    if (Date.now() - last.t > 8000 || last.status === 'skipped') return;
+    if (Date.now() - last.t > 30000 || last.status === 'skipped') return;
     setShow(last);
     if (last.status === 'sold' && (last.price >= 1000 || soldCount === 1 || soldCount % 25 === 0)) {
       confetti({ particleCount: 160, spread: 90, origin: { y: 0.35 }, colors: ['#FFB21A', '#F1EEE2', '#E0443E'], disableForReducedMotion: true });
     }
-    const t = setTimeout(() => setShow(null), 3200);
-    return () => clearTimeout(t);
-  }, [last, soldCount]);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setShow(null), 3200);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [last?.t]);
+  // A new player on stage always clears the result screen.
+  useEffect(() => {
+    if (lotId) setShow(null);
+  }, [lotId]);
   const p = show && players.get(show.playerId);
   return (
     <AnimatePresence>
       {show && p && (
-        <motion.div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-night/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div
+          className="absolute inset-0 z-30 flex cursor-pointer flex-col items-center justify-center bg-night/90"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setShow(null)}
+          title="Click to close"
+        >
           {show.status === 'sold' && (
             <motion.svg viewBox="0 0 100 100" className="mb-2 h-20 w-20" initial={{ rotate: -60, y: -30 }} animate={{ rotate: [-60, 15, 0], y: [-30, 4, 0] }} transition={{ duration: 0.45 }} aria-hidden>
               <rect x="20" y="18" width="46" height="22" rx="4" fill="#FFB21A" transform="rotate(-30 43 29)" />
